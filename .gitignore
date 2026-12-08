@@ -1,0 +1,50 @@
+# Local datasets and archives
+data/
+datasets/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Model artifacts and training logs
+models/
+checkpoints/
+logs/
+*.keras
+*.h5
+*.hdf5
+*.ckpt*
+
+# Environments, Python caches, and notebook checkpoints
+.venv/
+venv/
+env/
+.conda/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+.kaggle/
+kaggle.json
+access_token
+credentials.json
+*.pem
+*.key
+
+# Editor, OS, and temporary files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+*.swp
+*~
