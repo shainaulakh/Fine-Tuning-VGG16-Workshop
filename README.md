@@ -77,7 +77,26 @@ We extract features from the preprocessed training and validation batches and co
 
 The classifier uses Flatten, Dense(256) with the default linear activation, Dropout(0.5), and Dense(1) with sigmoid. Its 3,277,313 trainable parameters are compiled with RMSprop at 0.001, binary cross-entropy, and accuracy. The combined `baseline_model` shares those classifier weights and expects **already VGG16-preprocessed image inputs**.
 
-Keep the kernel open after Section 13 to retain the classifier and the four feature and label arrays for Milestone 4. The verified execution also exported a local snapshot under `data/feature_cache/`. The notebook computes features from its current inputs and does not automatically reload a snapshot. Reuse a snapshot only when its manifest matches the dataset, Group 2 code, model weights, and environment used for training.
+### Baseline training
+
+To reproduce the baseline in a fresh kernel, run the Group 2 sections in order through Section 18. Section 11 computes the training and validation features, so a private feature cache is optional. The reported run reused the local snapshot after checking its provenance, all labels, and sample feature maps against the current model and datasets.
+
+We trained only the classifier for 20 epochs with batches of 32, shuffled training features, seed 42, and RMSprop at a learning rate of 0.001. The loss was binary cross-entropy. The checkpoint tracks the lowest validation loss across all epochs. The test split was reserved for later evaluation.
+
+| In-training measurement | Epoch | Training accuracy | Validation accuracy | Training loss | Validation loss |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Final epoch | 20 | 100.00% | 97.90% | 0.00000 | 4.74760 |
+| Lowest validation loss | 2 | 97.55% | 97.70% | 3.70071 | 2.58614 |
+
+The highest validation accuracy was **98.20% at epoch 12**, with validation loss **4.14310**. After restoring epoch 2 and evaluating with dropout disabled, training accuracy was **99.45%** (loss **0.58382**) and validation accuracy was **97.70%** (loss **2.58614**), a **1.75 percentage-point** gap. The combined model uses these restored weights. Local artifacts are excluded from Git.
+
+- `models/baseline_classifier_best.keras` holds the best classifier.
+- `models/vgg16_baseline_best.keras` holds the frozen VGG16 base and restored classifier. It expects already VGG16-preprocessed images.
+- `models/baseline_history.json` records the epoch metrics, selected checkpoint, and restored evaluation.
+
+Use the restored epoch 2 evaluation as the baseline for the future fine-tuning comparison. The local history for this run preserves epoch losses at the precision recorded in the notebook table and fit log. A fresh run writes metrics directly from Keras History.
+
+The combined model is loaded with `compile=False` for inference. Keras reported a variable-count mismatch while loading the nested classifier's RMSprop state. The frozen VGG16 weights, restored classifier weights, and validation predictions all passed verification.
 
 ### Tested environment
 
@@ -89,4 +108,4 @@ The notebook comes from the professor's [ConvolutionalNeuralNetworks course repo
 
 ## Implementation status
 
-Milestones 1–3 cover project setup, dataset preparation, frozen VGG16 feature extraction, and construction and verification of the compiled baseline classifier. Classifier training, performance evaluation, fine-tuning, and comparison are pending.
+Milestones 1–4 cover project setup, dataset preparation, frozen VGG16 feature extraction, and classifier training and validation. Final plots, test evaluation, fine-tuning, and comparison are pending.
