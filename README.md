@@ -64,9 +64,24 @@ py -3.11 -m venv .venv
 
 The loaders use 180 × 180 RGB images, binary labels, and batches of 32. They shuffle training with seed 42 and keep validation and test order fixed. Raw and VGG16-preprocessed datasets are both available.
 
+### Frozen VGG16 baseline
+
+Sections 8–13 load VGG16 with ImageNet weights, `include_top=False`, and input shape `(180, 180, 3)`. Keras downloads the official weights on the first run if its local cache is empty. The frozen base has 14,714,688 parameters and produces a `(5, 5, 512)` feature map per image.
+
+We extract features from the preprocessed training and validation batches and collect each batch's labels alongside its features. The test split remains reserved for final evaluation.
+
+| Split | Feature array | Label array |
+| --- | --- | --- |
+| Train | `(2000, 5, 5, 512)` | `(2000, 1)` |
+| Validation | `(1000, 5, 5, 512)` | `(1000, 1)` |
+
+The classifier uses Flatten, Dense(256) with the default linear activation, Dropout(0.5), and Dense(1) with sigmoid. Its 3,277,313 trainable parameters are compiled with RMSprop at 0.001, binary cross-entropy, and accuracy. The combined `baseline_model` shares those classifier weights and expects **already VGG16-preprocessed image inputs**.
+
+Keep the kernel open after Section 13 to retain the classifier and the four feature and label arrays for Milestone 4. The verified execution also exported a local snapshot under `data/feature_cache/`. The notebook computes features from its current inputs and does not automatically reload a snapshot. Reuse a snapshot only when its manifest matches the dataset, Group 2 code, model weights, and environment used for training.
+
 ### Tested environment
 
-The dataset section ran in the existing Windows Conda environment `mlp-workshop-fresh` with Python 3.11.18, TensorFlow 2.20.0, NumPy 2.3.4, Matplotlib 3.10.7, Pillow 12.0.0, IPython 9.7.0, and ipykernel 7.1.0. The requirements file uses the professor's pins for TensorFlow 2.19.0, NumPy 2.1.3, Matplotlib 3.10.3, Pillow 11.3.0, and IPython 9.4.0. The saved outputs use the tested Conda versions.
+The dataset and frozen VGG16 sections ran on CPU in the existing Windows Conda environment `mlp-workshop-fresh` with Python 3.11.18, TensorFlow 2.20.0, NumPy 2.3.4, Matplotlib 3.10.7, Pillow 12.0.0, IPython 9.7.0, and ipykernel 7.1.0. The requirements file uses the professor's pins for TensorFlow 2.19.0, NumPy 2.1.3, Matplotlib 3.10.3, Pillow 11.3.0, and IPython 9.4.0. The saved outputs use the tested Conda versions.
 
 ## Course material attribution
 
@@ -74,4 +89,4 @@ The notebook comes from the professor's [ConvolutionalNeuralNetworks course repo
 
 ## Implementation status
 
-Milestones 1 and 2 cover project setup and the Group 2 dataset preparation, exploration, and preprocessing. The appended section shows our dataset outputs. Baseline model construction, training, evaluation, fine-tuning, and comparison are pending.
+Milestones 1–3 cover project setup, dataset preparation, frozen VGG16 feature extraction, and construction and verification of the compiled baseline classifier. Classifier training, performance evaluation, fine-tuning, and comparison are pending.
